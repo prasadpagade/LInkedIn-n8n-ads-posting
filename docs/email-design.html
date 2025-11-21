@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moonlit Studios - Email Approval Design</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #6B46C1 0%, #9333EA 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .intro {
+            margin-bottom: 30px;
+            color: #374151;
+            line-height: 1.6;
+        }
+        
+        .posts-container {
+            margin: 30px 0;
+        }
+        
+        .post-card {
+            background: #F9FAFB;
+            border-left: 4px solid #6B46C1;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .post-number {
+            display: inline-block;
+            background: #6B46C1;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .post-content {
+            color: #1F2937;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            font-size: 15px;
+        }
+        
+        .actions {
+            text-align: center;
+            margin: 40px 0;
+            padding: 30px;
+            background: #F9FAFB;
+            border-radius: 12px;
+        }
+        
+        .actions h3 {
+            color: #374151;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 16px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-approve {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .btn-reject {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+        }
+        
+        .footer {
+            background: #F9FAFB;
+            padding: 20px;
+            text-align: center;
+            color: #6B7280;
+            font-size: 12px;
+            border-top: 1px solid #E5E7EB;
+        }
+        
+        .execution-id {
+            background: #E5E7EB;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 11px;
+            color: #374151;
+            margin-top: 15px;
+            display: inline-block;
+        }
+        
+        .moon-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="moon-icon">🌙</div>
+            <h1>LinkedIn Post Approval Request</h1>
+            <p>Moonlit Studios Automation System</p>
+        </div>
+        
+        <div class="content">
+            <div class="intro">
+                <p><strong>Hello! 👋</strong></p>
+                <p>The Moonlit Studios LinkedIn automation system has generated <strong>3 new post drafts</strong> based on your website content.</p>
+                <p>Each post is crafted with your holistic, soulful voice in mind—blending healing, technology, and creativity.</p>
+            </div>
+            
+            <div class="posts-container">
+                <div class="post-card">
+                    <span class="post-number">POST 1</span>
+                    <div class="post-content">Under the soft glow of moonlight, transformation happens. 
+
+At Moonlit Studios, we believe in the intersection of healing and innovation—where ancient wisdom meets cutting-edge technology.
+
+Today, we're exploring how creative expression becomes a pathway to wellness. When we blend art, technology, and holistic practices, we don't just create—we heal.
+
+✨ What if your next project could transform not just your business, but your entire approach to well-being?
+
+Explore how Moonlit Studios weaves together healthcare, creativity, and technology: [Link]
+
+#HolisticWellness #CreativeHealing #TechInnovation #MoonlitStudios #Transformation</div>
+                </div>
+                
+                <div class="post-card">
+                    <span class="post-number">POST 2</span>
+                    <div class="post-content">The space between technology and humanity is where magic lives.
+
+In healthcare, we've learned that healing isn't just about protocols—it's about connection. In creativity, we've discovered that innovation isn't just about tools—it's about intention.
+
+Moonlit Studios exists in that liminal space. We're not just building solutions; we're crafting experiences that honor both the technical and the transcendent.
+
+🌙 When was the last time a project made you feel something deeper than satisfaction?
+
+Let's explore what's possible when we design with soul: [Link]
+
+#HealthcareInnovation #CreativeTech #HolisticDesign #MoonlitStudios #SoulfulBusiness</div>
+                </div>
+                
+                <div class="post-card">
+                    <span class="post-number">POST 3</span>
+                    <div class="post-content">Every great transformation begins with a single question: What if?
+
+What if healthcare could be more intuitive? What if technology could be more human? What if creativity could be more healing?
+
+At Moonlit Studios, we don't just ask these questions—we build the answers. Through thoughtful design, innovative technology, and a deep understanding of human connection, we create solutions that transform.
+
+The future of wellness isn't just about what we build—it's about how we build it.
+
+✨ Ready to explore what's possible? [Link]
+
+#FutureOfHealthcare #Innovation #CreativeSolutions #MoonlitStudios #TransformativeDesign</div>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <h3>Please review and choose:</h3>
+                <div class="button-group">
+                    <a href="#" class="btn btn-approve">✅ Approve & Post</a>
+                    <a href="#" class="btn btn-reject">❌ Reject</a>
+                </div>
+                <div class="execution-id">Execution ID: moonlit-2024-11-20-abc123</div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated email from Moonlit Studios LinkedIn Automation System</p>
+            <p>If you did not expect this email, please contact your system administrator</p>
+        </div>
+    </div>
+</body>
+</html>
+
