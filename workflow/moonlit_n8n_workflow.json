@@ -1,0 +1,521 @@
+{
+  "name": "Moonlit Studios - LinkedIn Auto-Marketing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 10 */2 * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-trigger",
+      "name": "Every 2 Days at 10AM",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://www.moonlstudios.com/",
+        "options": {}
+      },
+      "id": "fetch-homepage",
+      "name": "Fetch Homepage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 200],
+      "webhookId": ""
+    },
+    {
+      "parameters": {
+        "url": "=https://www.moonlstudios.com/about",
+        "options": {}
+      },
+      "id": "fetch-about",
+      "name": "Fetch About",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 300],
+      "webhookId": ""
+    },
+    {
+      "parameters": {
+        "url": "=https://www.moonlstudios.com/services",
+        "options": {}
+      },
+      "id": "fetch-services",
+      "name": "Fetch Services",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 400],
+      "webhookId": ""
+    },
+    {
+      "parameters": {
+        "url": "=https://www.moonlstudios.com/work",
+        "options": {}
+      },
+      "id": "fetch-work",
+      "name": "Fetch Work",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 500],
+      "webhookId": ""
+    },
+    {
+      "parameters": {
+        "url": "=https://www.moonlstudios.com/contact",
+        "options": {}
+      },
+      "id": "fetch-contact",
+      "name": "Fetch Contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 600],
+      "webhookId": ""
+    },
+    {
+      "parameters": {
+        "jsCode": "// Combine all fetched HTML content\nconst items = $input.all();\nconst combinedContent = items.map(item => item.json.body || item.json.data || '').join('\\n\\n');\n\n// Basic HTML cleaning - remove scripts, styles, and extract text\nlet cleaned = combinedContent\n  .replace(/<script[^>]*>([\\s\\S]*?)<\\/script>/gi, '')\n  .replace(/<style[^>]*>([\\s\\S]*?)<\\/style>/gi, '')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/\\s+/g, ' ')\n  .trim();\n\n// Limit to reasonable length for OpenAI\nif (cleaned.length > 8000) {\n  cleaned = cleaned.substring(0, 8000) + '...';\n}\n\nreturn {\n  json: {\n    combinedContent: cleaned,\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "id": "clean-combine",
+      "name": "Clean & Combine Content",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4",
+        "options": {
+          "temperature": 0.8,
+          "maxTokens": 2000
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a soulful, strategic brand copywriter for Moonlit Studios, a studio that blends healthcare, creativity, and technology. Your voice is holistic, elemental, poetic, and grounded in transformation. You understand the intersection of healing, innovation, and human connection. Your writing feels like moonlight—gentle, illuminating, and transformative."
+            },
+            {
+              "role": "user",
+              "content": "=Based on the following website content from Moonlit Studios, generate 3 LinkedIn post drafts. Each post should be:\n\n- Holistic and soulful in tone\n- Story-driven and engaging\n- Include a clear CTA to explore Moonlit services\n- Include relevant hashtags (5-7 hashtags per post)\n- Between 200-300 words\n- Aligned with Moonlit's voice: healing + technology + creativity\n\nWebsite Content:\n{{ $json.combinedContent }}\n\nFormat your response EXACTLY as follows:\n\nPOST_1\n[First post content here]\n\nPOST_2\n[Second post content here]\n\nPOST_3\n[Third post content here]"
+            }
+          ]
+        }
+      },
+      "id": "generate-posts",
+      "name": "Generate 3 LinkedIn Posts",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1.3,
+      "position": [900, 400],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the OpenAI response to extract the 3 posts\nconst response = $input.first().json.choices[0].message.content;\nconst posts = [];\n\n// Split by POST_1, POST_2, POST_3 markers\nconst post1Match = response.match(/POST_1\\s*([\\s\\S]*?)(?=POST_2|$)/i);\nconst post2Match = response.match(/POST_2\\s*([\\s\\S]*?)(?=POST_3|$)/i);\nconst post3Match = response.match(/POST_3\\s*([\\s\\S]*?)$/i);\n\nif (post1Match) posts.push({ post: post1Match[1].trim(), index: 1 });\nif (post2Match) posts.push({ post: post2Match[1].trim(), index: 2 });\nif (post3Match) posts.push({ post: post3Match[1].trim(), index: 3 });\n\n// If parsing fails, try to split by double newlines\nif (posts.length === 0) {\n  const sections = response.split(/\\n\\n+/);\n  sections.forEach((section, idx) => {\n    if (section.trim()) {\n      posts.push({ post: section.trim(), index: idx + 1 });\n    }\n  });\n}\n\nreturn posts.map(p => ({ json: p }));"
+      },
+      "id": "parse-posts",
+      "name": "Parse Posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 400]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.APPROVAL_FROM_EMAIL }}",
+        "toEmail": "={{ $env.APPROVAL_TO_EMAIL }}",
+        "subject": "🌙 Moonlit Studios - LinkedIn Post Approval Needed",
+        "emailType": "html",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }\n    .container { max-width: 600px; margin: 0 auto; padding: 20px; }\n    .post { background: #f9f9f9; padding: 20px; margin: 20px 0; border-left: 4px solid #6B46C1; }\n    .button { display: inline-block; padding: 12px 24px; margin: 10px 5px; text-decoration: none; border-radius: 5px; font-weight: bold; }\n    .approve { background: #10B981; color: white; }\n    .reject { background: #EF4444; color: white; }\n    .webhook-url { font-size: 12px; color: #666; margin-top: 10px; }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <h2>🌙 LinkedIn Post Approval Request</h2>\n    <p>Hello! The Moonlit Studios LinkedIn automation system has generated 3 new post drafts based on your website content.</p>\n    \n    <h3>Generated Posts:</h3>\n    \n    {{ $('Store Posts for Approval').item.json.posts.map((p, idx) => `<div class=\"post\"><strong>Post ${p.index}:</strong><br><br>${p.post.replace(/\\n/g, '<br>')}</div>`).join('') }}\n    \n    <p><strong>Please review and choose:</strong></p>\n    \n    <a href=\"={{ $('Store Posts for Approval').item.json.approvalUrl }}\" class=\"button approve\">✅ Approve & Post</a>\n    <a href=\"={{ $('Store Posts for Approval').item.json.rejectUrl }}\" class=\"button reject\">❌ Reject</a>\n    \n    <p class=\"webhook-url\">Execution ID: {{ $('Store Posts for Approval').item.json.executionId }}</p>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "id": "send-approval-email",
+      "name": "Send Approval Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1340, 400],
+      "credentials": {
+        "smtp": {
+          "id": "smtp-credentials",
+          "name": "SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "moonlit-approval",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wait-for-approval",
+      "name": "Wait for Approval (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [1560, 400],
+      "webhookId": "moonlit-approval"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "approval-check",
+              "leftValue": "={{ $json.query.status }}",
+              "rightValue": "approved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-approval",
+      "name": "Check Approval Status",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1780, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retrieve posts from workflow static data using execution ID\n// The execution ID should be passed via webhook query parameter\nconst executionId = $json.query?.executionId || $json.query?.executionId || 'default';\nconst workflowData = $getWorkflowStaticData('global');\n\n// Get stored posts for this execution\nlet storedPosts = [];\nif (executionId && workflowData[executionId]) {\n  storedPosts = workflowData[executionId];\n} else if (workflowData.latestPosts) {\n  storedPosts = workflowData.latestPosts;\n}\n\n// Use the first post if available\nconst selectedPost = storedPosts.length > 0 ? storedPosts[0].post : 'No post available';\n\n// Clean up old data (optional - keep last 10 executions)\nconst dataKeys = Object.keys(workflowData).filter(k => k !== 'latestPosts' && k !== 'latestExecutionId');\nif (dataKeys.length > 10) {\n  const keys = dataKeys.sort();\n  keys.slice(0, keys.length - 10).forEach(key => delete workflowData[key]);\n}\n\nreturn {\n  json: {\n    text: selectedPost,\n    visibility: 'PUBLIC',\n    executionId: executionId\n  }\n};"
+      },
+      "id": "prepare-linkedin-post",
+      "name": "Prepare LinkedIn Post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2000, 300]
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "text": "={{ $json.text }}",
+        "visibility": "={{ $json.visibility }}",
+        "additionalFields": {}
+      },
+      "id": "post-to-linkedin",
+      "name": "Post to LinkedIn",
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [2220, 300],
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "linkedin-credentials",
+          "name": "LinkedIn OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.POST_LOG_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Post Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.toISO() }}",
+            "status": "approved",
+            "post_content": "={{ $('Prepare LinkedIn Post').item.json.text }}",
+            "linkedin_post_id": "={{ $json.id || 'N/A' }}",
+            "generated_posts": "={{ JSON.stringify($getWorkflowStaticData('global').latestPosts || []) }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "log-approved",
+      "name": "Log to Google Sheets (Approved)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.2,
+      "position": [2440, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "googlesheets-credentials",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.POST_LOG_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Post Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.toISO() }}",
+            "status": "rejected",
+            "post_content": "N/A",
+            "linkedin_post_id": "N/A",
+            "generated_posts": "={{ JSON.stringify($getWorkflowStaticData('global').latestPosts || []) }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "log-rejected",
+      "name": "Log to Google Sheets (Rejected)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.2,
+      "position": [2000, 500],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "googlesheets-credentials",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Store posts in workflow static data for retrieval during approval\nconst posts = $('Parse Posts').all().map(p => ({ index: p.json.index, post: p.json.post }));\nconst executionId = $workflow.id || Date.now().toString();\n\nconst workflowData = $getWorkflowStaticData('global');\nworkflowData[executionId] = posts;\nworkflowData.latestPosts = posts; // Also store as latest for fallback\nworkflowData.latestExecutionId = executionId;\n\n// Update the email to include execution ID in approval links\nreturn {\n  json: {\n    posts: posts,\n    executionId: executionId,\n    approvalUrl: `${process.env.N8N_PUBLIC_URL || 'http://localhost:5678'}/webhook/moonlit-approval?status=approved&executionId=${executionId}`,\n    rejectUrl: `${process.env.N8N_PUBLIC_URL || 'http://localhost:5678'}/webhook/moonlit-approval?status=rejected&executionId=${executionId}`\n  }\n};"
+      },
+      "id": "store-posts",
+      "name": "Store Posts for Approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 500]
+    }
+  ],
+  "connections": {
+    "Every 2 Days at 10AM": {
+      "main": [
+        [
+          {
+            "node": "Fetch Homepage",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch About",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Services",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Work",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Homepage": {
+      "main": [
+        [
+          {
+            "node": "Clean & Combine Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch About": {
+      "main": [
+        [
+          {
+            "node": "Clean & Combine Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Services": {
+      "main": [
+        [
+          {
+            "node": "Clean & Combine Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Work": {
+      "main": [
+        [
+          {
+            "node": "Clean & Combine Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Contact": {
+      "main": [
+        [
+          {
+            "node": "Clean & Combine Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean & Combine Content": {
+      "main": [
+        [
+          {
+            "node": "Generate 3 LinkedIn Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate 3 LinkedIn Posts": {
+      "main": [
+        [
+          {
+            "node": "Parse Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Posts": {
+      "main": [
+        [
+          {
+            "node": "Store Posts for Approval",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Approval Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Posts for Approval": {
+      "main": [
+        [
+          {
+            "node": "Send Approval Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Approval Email": {
+      "main": [
+        [
+          {
+            "node": "Wait for Approval (Webhook)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Approval (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "Check Approval Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Approval Status": {
+      "main": [
+        [
+          {
+            "node": "Prepare LinkedIn Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log to Google Sheets (Rejected)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare LinkedIn Post": {
+      "main": [
+        [
+          {
+            "node": "Post to LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Log to Google Sheets (Approved)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2024-01-01T00:00:00.000Z",
+  "versionId": "1"
+}
+
